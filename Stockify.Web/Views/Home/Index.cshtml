@@ -1,0 +1,283 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-chart-line"></i> Kontrol Paneli</h2>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <i class="fas fa-box text-white"></i>
+            </div>
+            <div class="stat-value">@ViewBag.TotalProducts</div>
+            <div class="stat-label">Toplam Ürün</div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <i class="fas fa-chart-line text-white"></i>
+            </div>
+            <div class="stat-value">@ViewBag.MonthlySalesRevenue.ToString("C0")</div>
+            <div class="stat-label">Aylık Ciro</div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                <i class="fas fa-hand-holding-usd text-white"></i>
+            </div>
+            <div class="stat-value">@ViewBag.MonthlyProfit.ToString("C0")</div>
+            <div class="stat-label">Tahmini Aylık Kâr</div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <i class="fas fa-exclamation-triangle text-white"></i>
+            </div>
+            <div class="stat-value">@ViewBag.LowStockCount</div>
+            <div class="stat-label">Düşük Stoklu Ürün</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bolt"></i> Hızlı İşlemler
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Product" asp-action="Create" class="btn btn-primary w-100 hover-lift">
+                            <i class="fas fa-plus-circle"></i> Yeni Ürün Ekle
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="GroupCode" asp-action="Create" class="btn btn-success w-100 hover-lift">
+                            <i class="fas fa-layer-group"></i> Yeni Grup Ekle
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Purchase" asp-action="Create" class="btn btn-info w-100 hover-lift">
+                            <i class="fas fa-shopping-cart"></i> Alış Kaydı
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a asp-controller="Sale" asp-action="Create" class="btn btn-warning w-100 hover-lift">
+                            <i class="fas fa-cash-register"></i> Satış Kaydı
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Recent Activities -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Aylık Satış Grafiği
+            </div>
+            <div class="card-body">
+                <canvas id="salesChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-clock"></i> Son İşlemler
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <div class="list-group-item glass-effect mb-2">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-plus text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Ürün Eklendi</h6>
+                                <small class="text-muted">5 dakika önce</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item glass-effect mb-2">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-shopping-cart text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Alış İşlemi</h6>
+                                <small class="text-muted">15 dakika önce</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item glass-effect mb-2">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-cash-register text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Satış İşlemi</h6>
+                                <small class="text-muted">1 saat önce</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item glass-effect">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-edit text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Ürün Güncellendi</h6>
+                                <small class="text-muted">2 saat önce</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-exclamation-triangle"></i> Düşük Stoklu Ürünler
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ürün Adı</th>
+                                <th>Stok Kodu</th>
+                                <th>Mevcut Stok</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.LowStockProducts != null)
+                            {
+                                var lowStockItems = (IEnumerable<Stockify.Application.DTOs.ProductDto>)ViewBag.LowStockProducts;
+                                @if (lowStockItems.Any())
+                                {
+                                    @foreach (var product in lowStockItems)
+                                    {
+                                        <tr>
+                                            <td><strong>@product.Name</strong></td>
+                                            <td><span class="badge bg-primary">@product.StockCode</span></td>
+                                            <td><span class="badge bg-danger">@product.CurrentStock @product.Unit</span></td>
+                                            <td>
+                                                <span class="badge bg-@(product.CurrentStock <= 5 ? "danger" : "warning")">
+                                                    @(product.CurrentStock <= 5 ? "Çok Düşük" : "Kritik Seviye")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a asp-controller="Purchase" asp-action="Create" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-plus"></i> Stok Ekle
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">
+                                            <i class="fas fa-check-circle"></i> Tüm ürünler yeterli stok seviyesinde!
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        <i class="fas fa-check-circle"></i> Tüm ürünler yeterli stok seviyesinde!
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Aylık Satış Grafiği (Gerçek Veriler)
+        const ctx = document.getElementById('salesChart');
+        const salesLabels = @Html.Raw(ViewBag.Last6MonthsLabels ?? "[]");
+        const salesData = @Html.Raw(ViewBag.Last6MonthsSales ?? "[]");
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Satışlar (₺)',
+                    data: salesData,
+                    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                    borderColor: 'rgb(99, 102, 241)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#f1f5f9'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#cbd5e1',
+                            callback: function(value) {
+                                return '₺' + value.toLocaleString();
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

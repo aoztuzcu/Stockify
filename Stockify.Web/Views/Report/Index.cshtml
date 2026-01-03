@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-chart-bar"></i> Raporlar</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card hover-lift">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                <h4 class="card-title">Grup Koduna Göre Satışlar</h4>
+                <p class="card-text">Ürün grup kodu ve alt grup koduna göre tarih bazlı satış raporları görüntüleyin.</p>
+                <a asp-action="SalesByGroup" class="btn btn-primary">
+                    <i class="fas fa-eye"></i> Raporu Görüntüle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card hover-lift">
+            <div class="card-body text-center">
+                <i class="fas fa-cash-register fa-3x text-success mb-3"></i>
+                <h4 class="card-title">Satış Özeti</h4>
+                <p class="card-text">Belirli tarih aralığındaki toplam satışları ve istatistikleri görüntüleyin.</p>
+                <a href="#" class="btn btn-success disabled">
+                    <i class="fas fa-eye"></i> Yakında
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card hover-lift">
+            <div class="card-body text-center">
+                <i class="fas fa-box fa-3x text-warning mb-3"></i>
+                <h4 class="card-title">Stok Durumu</h4>
+                <p class="card-text">Mevcut stok seviyelerini ve düşük stoklu ürünleri görüntüleyin.</p>
+                <a href="#" class="btn btn-warning disabled">
+                    <i class="fas fa-eye"></i> Yakında
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card hover-lift">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-pie fa-3x text-info mb-3"></i>
+                <h4 class="card-title">Karlılık Analizi</h4>
+                <p class="card-text">Ürün bazlı kar marjları ve karlılık raporlarını görüntüleyin.</p>
+                <a href="#" class="btn btn-info disabled">
+                    <i class="fas fa-eye"></i> Yakında
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

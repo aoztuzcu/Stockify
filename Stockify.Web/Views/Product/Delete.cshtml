@@ -1,0 +1,63 @@
+@model Stockify.Application.DTOs.ProductDto
+
+@{
+    ViewData["Title"] = "Ürün Sil";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-trash"></i> Ürün Sil</h2>
+</div>
+
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Dikkat!</strong> Bu ürünü silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-info-circle"></i> Silinecek Ürün Bilgileri
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Stok Kodu:</dt>
+            <dd class="col-sm-9"><span class="badge bg-primary">@Model.StockCode</span></dd>
+            
+            <dt class="col-sm-3">Barkod:</dt>
+            <dd class="col-sm-9"><span class="badge bg-info">@Model.Barcode</span></dd>
+            
+            <dt class="col-sm-3">Ürün Adı:</dt>
+            <dd class="col-sm-9"><strong>@Model.Name</strong></dd>
+            
+            <dt class="col-sm-3">Grup:</dt>
+            <dd class="col-sm-9">@Model.GroupCodeName</dd>
+            
+            <dt class="col-sm-3">Alt Grup:</dt>
+            <dd class="col-sm-9">@(Model.SubGroupCodeName ?? "-")</dd>
+            
+            <dt class="col-sm-3">Mevcut Stok:</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-@(Model.CurrentStock <= 10 ? "danger" : "success")">
+                    @Model.CurrentStock @Model.Unit
+                </span>
+            </dd>
+            
+            <dt class="col-sm-3">Alış Fiyatı:</dt>
+            <dd class="col-sm-9">@Model.PurchasePrice.ToString("C2")</dd>
+            
+            <dt class="col-sm-3">Satış Fiyatı:</dt>
+            <dd class="col-sm-9">@Model.SalePrice.ToString("C2")</dd>
+        </dl>
+        
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Evet, Sil
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> İptal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

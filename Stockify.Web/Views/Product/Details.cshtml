@@ -1,0 +1,99 @@
+@model Stockify.Application.DTOs.ProductDto
+
+@{
+    ViewData["Title"] = "Ürün Detayı";
+}
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="fas fa-box"></i> Ürün Detayları</h2>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Düzenle
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Geri
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Temel Bilgiler
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Stok Kodu:</dt>
+                    <dd class="col-sm-8"><span class="badge bg-primary">@Model.StockCode</span></dd>
+                    
+                    <dt class="col-sm-4">Barkod:</dt>
+                    <dd class="col-sm-8"><span class="badge bg-info">@Model.Barcode</span></dd>
+                    
+                    <dt class="col-sm-4">Ürün Adı:</dt>
+                    <dd class="col-sm-8"><strong>@Model.Name</strong></dd>
+                    
+                    <dt class="col-sm-4">Açıklama:</dt>
+                    <dd class="col-sm-8">@(Model.Description ?? "-")</dd>
+                    
+                    <dt class="col-sm-4">Grup:</dt>
+                    <dd class="col-sm-8">@Model.GroupCodeName</dd>
+                    
+                    <dt class="col-sm-4">Alt Grup:</dt>
+                    <dd class="col-sm-8">@(Model.SubGroupCodeName ?? "-")</dd>
+                    
+                    <dt class="col-sm-4">Durum:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Pasif</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Fiyat ve Stok Bilgileri
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Alış Fiyatı:</dt>
+                    <dd class="col-sm-8"><strong>@Model.PurchasePrice.ToString("C2")</strong></dd>
+                    
+                    <dt class="col-sm-4">Satış Fiyatı:</dt>
+                    <dd class="col-sm-8"><strong class="text-success">@Model.SalePrice.ToString("C2")</strong></dd>
+                    
+                    <dt class="col-sm-4">Mevcut Stok:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-@(Model.CurrentStock <= 10 ? "danger" : "success")" style="font-size: 1.1rem;">
+                            @Model.CurrentStock @Model.Unit
+                        </span>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Birim:</dt>
+                    <dd class="col-sm-8">@Model.Unit</dd>
+                </dl>
+                
+                <hr />
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-dollar-sign text-white"></i>
+                    </div>
+                    <div class="stat-value" style="font-size: 1.5rem;">@((Model.CurrentStock * Model.PurchasePrice).ToString("C2"))</div>
+                    <div class="stat-label">Stok Değeri</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

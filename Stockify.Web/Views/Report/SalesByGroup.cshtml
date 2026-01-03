@@ -1,0 +1,256 @@
+@model IEnumerable<Stockify.Application.DTOs.SalesReportDto>
+@{
+    ViewData["Title"] = "Grup Koduna Göre Satış Raporu";
+    var filter = ViewBag.Filter as Stockify.Application.DTOs.SalesReportFilterDto;
+}
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="fas fa-chart-line"></i> Grup Koduna Göre Satış Raporu</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Raporlara Dön
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Rapor Filtreleri
+    </div>
+    <div class="card-body">
+        <form asp-action="SalesByGroupPost" method="post">
+            @Html.AntiForgeryToken()
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Başlangıç Tarihi</label>
+                    <input type="date" name="StartDate" class="form-control" value="@filter?.StartDate.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Bitiş Tarihi</label>
+                    <input type="date" name="EndDate" class="form-control" value="@filter?.EndDate.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Grup Kodu</label>
+                    <select name="GroupCodeId" id="groupCodeSelect" class="form-select">
+                        <option value="">-- Tüm Gruplar --</option>
+                        @if (ViewBag.GroupCodes != null)
+                        {
+                            foreach (var item in ViewBag.GroupCodes)
+                            {
+                                var isSelected = filter?.GroupCodeId?.ToString() == item.Value;
+                                <option value="@item.Value" selected="@isSelected">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Alt Grup Kodu</label>
+                    <select name="SubGroupCodeId" id="subGroupCodeSelect" class="form-select">
+                        <option value="">-- Tüm Alt Gruplar --</option>
+                        @if (ViewBag.SubGroupCodes != null && filter?.SubGroupCodeId != null)
+                        {
+                            foreach (var item in ViewBag.SubGroupCodes)
+                            {
+                                var isSelected = filter?.SubGroupCodeId?.ToString() == item.Value;
+                                <option value="@item.Value" selected="@isSelected">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Rapor Oluştur
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Excel'e Aktar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-table"></i> Rapor Sonuçları
+            <span class="badge bg-primary ms-2">@Model.Count() kayıt</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="reportTable">
+                    <thead>
+                        <tr>
+                            <th>Grup Kodu</th>
+                            <th>Grup Adı</th>
+                            <th>Alt Grup Kodu</th>
+                            <th>Alt Grup Adı</th>
+                            <th class="text-end">Ürün Sayısı</th>
+                            <th class="text-end">Toplam Miktar</th>
+                            <th class="text-end">Toplam Satış</th>
+                            <th class="text-end">Toplam Maliyet</th>
+                            <th class="text-end">Kar</th>
+                            <th class="text-end">Kar Marjı (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            decimal grandTotalSales = 0;
+                            decimal grandTotalCost = 0;
+                            decimal grandTotalProfit = 0;
+                            decimal grandTotalQuantity = 0;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            grandTotalSales += item.TotalSales;
+                            grandTotalCost += item.TotalCost;
+                            grandTotalProfit += item.Profit;
+                            grandTotalQuantity += item.TotalQuantity;
+                            
+                            <tr>
+                                <td><span class="badge bg-primary">@item.GroupCode</span></td>
+                                <td>@item.GroupName</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.SubGroupCode))
+                                    {
+                                        <span class="badge bg-info">@item.SubGroupCode</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>@(item.SubGroupName ?? "-")</td>
+                                <td class="text-end">@item.ProductCount</td>
+                                <td class="text-end">@item.TotalQuantity.ToString("N2")</td>
+                                <td class="text-end"><strong>@item.TotalSales.ToString("C2")</strong></td>
+                                <td class="text-end">@item.TotalCost.ToString("C2")</td>
+                                <td class="text-end">
+                                    <span class="@(item.Profit >= 0 ? "text-success" : "text-danger")">
+                                        @item.Profit.ToString("C2")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="@(item.ProfitMargin >= 0 ? "text-success" : "text-danger")">
+                                        @item.ProfitMargin.ToString("N2")%
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="5" class="text-end">TOPLAM:</th>
+                            <th class="text-end">@grandTotalQuantity.ToString("N2")</th>
+                            <th class="text-end"><strong>@grandTotalSales.ToString("C2")</strong></th>
+                            <th class="text-end">@grandTotalCost.ToString("C2")</th>
+                            <th class="text-end">
+                                <span class="@(grandTotalProfit >= 0 ? "text-success" : "text-danger")">
+                                    <strong>@grandTotalProfit.ToString("C2")</strong>
+                                </span>
+                            </th>
+                            <th class="text-end">
+                                <span class="@(grandTotalSales > 0 && (grandTotalProfit / grandTotalSales * 100) >= 0 ? "text-success" : "text-danger")">
+                                    <strong>@((grandTotalSales > 0 ? (grandTotalProfit / grandTotalSales * 100) : 0).ToString("N2"))%</strong>
+                                </span>
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Toplam Satış</h6>
+                    <h3 class="card-title mb-0">@grandTotalSales.ToString("C2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Toplam Maliyet</h6>
+                    <h3 class="card-title mb-0">@grandTotalCost.ToString("C2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Toplam Kar</h6>
+                    <h3 class="card-title mb-0">@grandTotalProfit.ToString("C2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Ortalama Kar Marjı</h6>
+                    <h3 class="card-title mb-0">@((grandTotalSales > 0 ? (grandTotalProfit / grandTotalSales * 100) : 0).ToString("N2"))%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Rapor oluşturmak için yukarıdaki filtreleri doldurup "Rapor Oluştur" butonuna tıklayın.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTable
+            if ($('#reportTable').length > 0) {
+                $('#reportTable').DataTable({
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/tr.json'
+                    },
+                    order: [[6, 'desc']], // Sort by Total Sales column
+                    pageLength: 25
+                });
+            }
+
+            // Cascading dropdown for sub-group codes
+            $('#groupCodeSelect').on('change', function() {
+                const groupCodeId = $(this).val();
+                const subGroupSelect = $('#subGroupCodeSelect');
+                
+                subGroupSelect.html('<option value="">-- Tüm Alt Gruplar --</option>');
+                
+                if (groupCodeId) {
+                    $.ajax({
+                        url: '@Url.Action("GetSubGroupsByGroup", "Report")',
+                        type: 'GET',
+                        data: { groupCodeId: groupCodeId },
+                        success: function(data) {
+                            if (data && data.length > 0) {
+                                data.forEach(function(item) {
+                                    subGroupSelect.append(`<option value="${item.id}">${item.name}</option>`);
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        function exportToExcel() {
+            // Simple table to Excel export
+            const table = document.getElementById('reportTable');
+            const wb = XLSX.utils.table_to_book(table, {sheet: "Rapor"});
+            XLSX.writeFile(wb, 'SatisRaporu_' + new Date().toISOString().slice(0,10) + '.xlsx');
+        }
+    </script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+}

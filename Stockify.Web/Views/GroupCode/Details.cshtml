@@ -1,0 +1,70 @@
+@model Stockify.Application.DTOs.GroupCodeDto
+
+@{
+    ViewData["Title"] = "Grup Kodu Detay";
+}
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="fas fa-layer-group"></i> Grup Kodu Detayları</h2>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Düzenle
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Geri
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Temel Bilgiler
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Grup Kodu:</dt>
+                    <dd class="col-sm-8"><span class="badge bg-primary">@Model.Code</span></dd>
+                    
+                    <dt class="col-sm-4">Grup Adı:</dt>
+                    <dd class="col-sm-8"><strong>@Model.Name</strong></dd>
+                    
+                    <dt class="col-sm-4">Açıklama:</dt>
+                    <dd class="col-sm-8">@(Model.Description ?? "-")</dd>
+                    
+                    <dt class="col-sm-4">Durum:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Pasif</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> İstatistikler
+            </div>
+            <div class="card-body">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                        <i class="fas fa-box text-white"></i>
+                    </div>
+                    <div class="stat-value">@Model.ProductCount</div>
+                    <div class="stat-label">Toplam Ürün</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

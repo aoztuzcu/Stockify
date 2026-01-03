@@ -1,0 +1,118 @@
+@model Stockify.Application.DTOs.SaleDto
+
+@{
+    ViewData["Title"] = "Satış Detayı";
+}
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="fas fa-cash-register"></i> Satış Detayları</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Geri
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Temel Bilgiler
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Satış No:</dt>
+                    <dd class="col-sm-8"><span class="badge bg-success">@Model.SaleNumber</span></dd>
+                    
+                    <dt class="col-sm-4">Tarih:</dt>
+                    <dd class="col-sm-8">@Model.SaleDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    
+                    <dt class="col-sm-4">Toplam Tutar:</dt>
+                    <dd class="col-sm-8">@Model.TotalAmount.ToString("C2")</dd>
+                    
+                    <dt class="col-sm-4">İndirim:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Discount > 0)
+                        {
+                            <span class="badge bg-warning">-@Model.Discount.ToString("C2")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </dd>
+                    
+                    <dt class="col-sm-4">Net Tutar:</dt>
+                    <dd class="col-sm-8"><strong class="text-success">@Model.NetAmount.ToString("C2")</strong></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i> Özet
+            </div>
+            <div class="card-body">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-box text-white"></i>
+                    </div>
+                    <div class="stat-value" style="font-size: 1.5rem;">@Model.Items.Count</div>
+                    <div class="stat-label">Toplam Ürün Çeşidi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-list"></i> Satılan Ürünler
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Ürün Adı</th>
+                        <th>Barkod</th>
+                        <th>Miktar</th>
+                        <th>Birim Fiyat</th>
+                        <th>Toplam Fiyat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@item.ProductName</strong></td>
+                            <td><span class="badge bg-info">@item.Barcode</span></td>
+                            <td>@item.Quantity</td>
+                            <td>@item.UnitPrice.ToString("C2")</td>
+                            <td>@item.TotalPrice.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end">Ara Toplam:</td>
+                        <td>@Model.TotalAmount.ToString("C2")</td>
+                    </tr>
+                    @if (Model.Discount > 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-end">İndirim:</td>
+                            <td class="text-danger">-@Model.Discount.ToString("C2")</td>
+                        </tr>
+                    }
+                    <tr class="table-success">
+                        <td colspan="4" class="text-end"><strong>NET TOPLAM:</strong></td>
+                        <td><strong>@Model.NetAmount.ToString("C2")</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

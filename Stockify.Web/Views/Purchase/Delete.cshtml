@@ -1,0 +1,51 @@
+@model Stockify.Application.DTOs.PurchaseDto
+
+@{
+    ViewData["Title"] = "Alış Sil";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-trash"></i> Alış Kaydı Sil</h2>
+</div>
+
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Dikkat!</strong> Bu alış kaydını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+    <br><small>Not: Stok miktarları etkilenmeyecektir, sadece kayıt silinecektir.</small>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-info-circle"></i> Silinecek Alış Kaydı
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Alış No:</dt>
+            <dd class="col-sm-9"><span class="badge bg-primary">@Model.PurchaseNumber</span></dd>
+            
+            <dt class="col-sm-3">Tarih:</dt>
+            <dd class="col-sm-9">@Model.PurchaseDate.ToString("dd.MM.yyyy")</dd>
+            
+            <dt class="col-sm-3">Tedarikçi:</dt>
+            <dd class="col-sm-9">@(Model.SupplierName ?? "-")</dd>
+            
+            <dt class="col-sm-3">Ürün Sayısı:</dt>
+            <dd class="col-sm-9">@Model.Items.Count adet</dd>
+            
+            <dt class="col-sm-3">Toplam Tutar:</dt>
+            <dd class="col-sm-9"><strong>@Model.TotalAmount.ToString("C2")</strong></dd>
+        </dl>
+        
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Evet, Sil
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> İptal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

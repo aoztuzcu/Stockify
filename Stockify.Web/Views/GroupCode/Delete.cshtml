@@ -1,0 +1,51 @@
+@model Stockify.Application.DTOs.GroupCodeDto
+
+@{
+    ViewData["Title"] = "Grup Kodu Sil";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-trash"></i> Grup Kodu Sil</h2>
+</div>
+
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Dikkat!</strong> Bu işlem geri alınamaz. Bu grubu silmek istediğinizden emin misiniz?
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-info-circle"></i> Silinecek Grup Bilgileri
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Grup Kodu:</dt>
+            <dd class="col-sm-9"><span class="badge bg-primary">@Model.Code</span></dd>
+            
+            <dt class="col-sm-3">Grup Adı:</dt>
+            <dd class="col-sm-9"><strong>@Model.Name</strong></dd>
+            
+            <dt class="col-sm-3">Açıklama:</dt>
+            <dd class="col-sm-9">@(Model.Description ?? "-")</dd>
+            
+            <dt class="col-sm-3">Ürün Sayısı:</dt>
+            <dd class="col-sm-9">
+                <span class="badge" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    @Model.ProductCount Ürün
+                </span>
+            </dd>
+        </dl>
+        
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Evet, Sil
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> İptal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

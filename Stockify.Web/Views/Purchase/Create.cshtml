@@ -1,0 +1,189 @@
+@model Stockify.Application.DTOs.PurchaseDto
+
+@{
+    ViewData["Title"] = "Yeni Alış Kaydı";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-shopping-cart"></i> Yeni Alış Kaydı</h2>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-info-circle"></i> Alış Bilgileri
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="purchaseForm">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PurchaseDate" class="form-label">Tarih *</label>
+                    <input asp-for="PurchaseDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label asp-for="SupplierName" class="form-label">Tedarikçi</label>
+                    <input asp-for="SupplierName" class="form-control" placeholder="Tedarikçi adı" />
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Description" class="form-label">Açıklama</label>
+                    <input asp-for="Description" class="form-control" placeholder="Not ekleyin..." />
+                </div>
+            </div>
+
+            <hr />
+            
+            <div class="mb-3">
+                <h5><i class="fas fa-box"></i> Ürün Ekle</h5>
+                <div class="row">
+                    <div class="col-md-5 mb-2">
+                        <label class="form-label">Ürün Seçin *</label>
+                        <select class="form-select" id="productSelect">
+                            <option value="">-- Ürün Seçiniz --</option>
+                            @if (ViewBag.Products != null)
+                            {
+                                @foreach (var product in ViewBag.Products)
+                                {
+                                    <option value="@product.Value" data-name="@product.Text">@product.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Miktar *</label>
+                        <input type="number" class="form-control" id="quantity" placeholder="0" step="0.01" />
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Birim Fiyat *</label>
+                        <input type="number" class="form-control" id="unitPrice" placeholder="0.00" step="0.01" />
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-primary w-100" onclick="addItem()">
+                            <i class="fas fa-plus"></i> Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-3">
+                <table class="table table-hover" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Miktar</th>
+                            <th>Birim Fiyat</th>
+                            <th>Toplam</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody">
+                        <tr id="emptyRow">
+                            <td colspan="5" class="text-center text-muted">Henüz ürün eklenmedi</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Genel Toplam:</strong></td>
+                            <td colspan="2"><strong id="grandTotal">₺0.00</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <input type="hidden" id="itemsJson" name="ItemsJson" />
+            <input type="hidden" asp-for="TotalAmount" id="totalAmountHidden" />
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> İptal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let items = [];
+
+        function addItem() {
+            const productSelect = document.getElementById('productSelect');
+            const quantity = parseFloat(document.getElementById('quantity').value);
+            const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+
+            if (!productSelect.value || !quantity || !unitPrice) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            const productId = parseInt(productSelect.value);
+            const productName = productSelect.options[productSelect.selectedIndex].dataset.name;
+            const totalPrice = quantity * unitPrice;
+
+            items.push({
+                ProductId: productId,
+                ProductName: productName,
+                Quantity: quantity,
+                UnitPrice: unitPrice,
+                TotalPrice: totalPrice
+            });
+
+            updateTable();
+            clearInputs();
+        }
+
+        function removeItem(index) {
+            items.splice(index, 1);
+            updateTable();
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('itemsBody');
+            const emptyRow = document.getElementById('emptyRow');
+            
+            if (items.length === 0) {
+                emptyRow.style.display = '';
+                document.getElementById('grandTotal').textContent = '₺0.00';
+                return;
+            }
+
+            emptyRow.style.display = 'none';
+            tbody.innerHTML = '';
+
+            let total = 0;
+            items.forEach((item, index) => {
+                total += item.TotalPrice;
+                const row = `
+                    <tr>
+                        <td>${item.ProductName}</td>
+                        <td>${item.Quantity}</td>
+                        <td>₺${item.UnitPrice.toFixed(2)}</td>
+                        <td>₺${item.TotalPrice.toFixed(2)}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                tbody.innerHTML += row;
+            });
+
+            document.getElementById('grandTotal').textContent = '₺' + total.toFixed(2);
+            document.getElementById('totalAmountHidden').value = total;
+            document.getElementById('itemsJson').value = JSON.stringify(items);
+        }
+
+        function clearInputs() {
+            document.getElementById('productSelect').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('unitPrice').value = '';
+        }
+    </script>
+}
